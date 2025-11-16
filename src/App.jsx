@@ -63,7 +63,7 @@ function App() {
 
               // Calculate risk score
               const riskScore = calculateRiskScore(patient);
-              const modelPredictedRisk = classifyRisk(riskScore);
+              const predictedRisk = classifyRisk(riskScore);
               
               // Normalize actual risk level if available
               let actualRisk = null;
@@ -77,10 +77,7 @@ function App() {
               batch.push({
                 ...patient,
                 riskScore,
-                // Prefer CSV-provided risk label for parity with CSV; keep model output separately
-                predictedRisk: actualRisk ?? modelPredictedRisk,
-                modelPredictedRisk,
-                modelRiskScore: riskScore,
+                predictedRisk,
                 actualRisk
               });
             }
@@ -148,7 +145,7 @@ function App() {
 
         // Calculate risk score
         const riskScore = calculateRiskScore(patient);
-        const modelPredictedRisk = classifyRisk(riskScore);
+        const predictedRisk = classifyRisk(riskScore);
         
         // Normalize actual risk level if available
         let actualRisk = null;
@@ -162,10 +159,7 @@ function App() {
         return {
           ...patient,
           riskScore,
-          // Prefer CSV-provided risk label for parity; keep model output separately
-          predictedRisk: actualRisk ?? modelPredictedRisk,
-          modelPredictedRisk,
-          modelRiskScore: riskScore,
+          predictedRisk,
           actualRisk
         };
       });
