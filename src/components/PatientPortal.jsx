@@ -1164,7 +1164,8 @@ const PatientPortal = ({ patients }) => {
   }
 
   // Now safe to use currentPatient - all hooks have been called
-  const riskColor = getRiskColor(adjustedPredictedRisk);
+  const displayedRisk = currentPatient.predictedRisk || 'Unknown';
+  const riskColor = getRiskColor(displayedRisk);
 
   // Health ring colors helper function (not a hook, safe to call conditionally)
   const getRingColor = (type, value) => {
@@ -1351,7 +1352,7 @@ const PatientPortal = ({ patients }) => {
                     {showCelebration && (
                       <Sparkles className="absolute -top-2 -right-2 w-6 h-6 text-yellow-300 animate-pulse" />
                     )}
-                    {adjustedPredictedRisk || 'Unknown'}
+                    {displayedRisk}
                   </span>
                   <div className="flex flex-col">
                     <div className="flex items-baseline gap-2">
@@ -1389,7 +1390,7 @@ const PatientPortal = ({ patients }) => {
                   </div>
                 )}
               </div>
-              {adjustedPredictedRisk === 'High' && (
+              {displayedRisk === 'High' && (
                 <div className="flex items-center gap-2 px-3 py-2 bg-[#ff3b30] bg-opacity-10 rounded-[10px]">
                   <AlertTriangle className="w-5 h-5 text-[#ff3b30]" />
                   <span className="text-[13px] font-semibold text-[#ff3b30]">High Risk</span>
@@ -1766,7 +1767,7 @@ const PatientPortal = ({ patients }) => {
               // Additional tailored emphasis based on oxygen/respiratory status and age
               if (lowO2 || fastRR) {
                 base.push({
-                  key: 'activity',
+                  key: 'activityPaced',
                   label: 'Pace breathing & activity',
                   hint: 'Take breaks, avoid overexertion, and follow any pulmonary rehab or breathing exercises recommended by your doctor.'
                 });

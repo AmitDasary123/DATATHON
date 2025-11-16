@@ -95,15 +95,25 @@ const parseCSVLine = (line) => {
 export const parseCSV = (csvText) => {
   const lines = csvText.split('\n').filter(line => line.trim());
   if (lines.length === 0) throw new Error('Empty CSV file');
-  
+
+  // Detect delimiter (supports comma CSV and tab TSV)
+  const headerLine = lines[0];
+  const isTSV = headerLine.includes('\t') && !headerLine.includes(',');
+  const splitLine = (line) => {
+    if (isTSV) {
+      return line.split('\t').map(s => s.trim());
+    }
+    return parseCSVLine(line).map(h => h.replace(/^"|"$/g, ''));
+  };
+
   // Parse header
-  const headers = parseCSVLine(lines[0]).map(h => h.replace(/^"|"$/g, ''));
+  const headers = splitLine(headerLine);
   const columns = detectColumns(headers);
   
   // Parse rows
   const rows = [];
   for (let i = 1; i < lines.length; i++) {
-    const values = parseCSVLine(lines[i]).map(v => v.replace(/^"|"$/g, ''));
+    const values = splitLine(lines[i]).map(v => v.replace(/^"|"$/g, ''));
     if (values.length === 0 || values.every(v => !v)) continue;
     
     const row = {

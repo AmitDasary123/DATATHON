@@ -61,15 +61,16 @@ function App() {
                 raw: row.raw
               };
 
-              // Calculate risk score
+              // Calculate model risk score (kept for reference only)
               const riskScore = calculateRiskScore(patient);
-              const predictedRisk = classifyRisk(riskScore);
+              const modelPredictedRisk = classifyRisk(riskScore);
               
               // Normalize actual risk level if available
               let actualRisk = null;
               if (patient.riskLevel) {
                 const normalized = patient.riskLevel.toString().trim();
-                if (['Normal', 'Low', 'Medium', 'High'].includes(normalized)) {
+                // Strictly accept only CSV-provided High/Medium/Low
+                if (['Low', 'Medium', 'High'].includes(normalized)) {
                   actualRisk = normalized;
                 }
               }
@@ -77,7 +78,9 @@ function App() {
               batch.push({
                 ...patient,
                 riskScore,
-                predictedRisk,
+                // Use CSV label only; do not fallback to model
+                predictedRisk: actualRisk ?? '',
+                modelPredictedRisk,
                 actualRisk
               });
             }
@@ -143,15 +146,16 @@ function App() {
           raw: row.raw
         };
 
-        // Calculate risk score
+        // Calculate model risk score (kept for reference only)
         const riskScore = calculateRiskScore(patient);
-        const predictedRisk = classifyRisk(riskScore);
+        const modelPredictedRisk = classifyRisk(riskScore);
         
         // Normalize actual risk level if available
         let actualRisk = null;
         if (patient.riskLevel) {
           const normalized = patient.riskLevel.toString().trim();
-          if (['Normal', 'Low', 'Medium', 'High'].includes(normalized)) {
+          // Strictly accept only CSV-provided High/Medium/Low
+          if (['Low', 'Medium', 'High'].includes(normalized)) {
             actualRisk = normalized;
           }
         }
@@ -159,7 +163,9 @@ function App() {
         return {
           ...patient,
           riskScore,
-          predictedRisk,
+          // Use CSV label only; do not fallback to model
+          predictedRisk: actualRisk ?? '',
+          modelPredictedRisk,
           actualRisk
         };
       });
